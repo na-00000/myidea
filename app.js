@@ -4,8 +4,8 @@
  * 핵심 기능:
  * 1. 초대형 하단 터치 타겟 & 오터치 방지 시각적 쿨다운 게이지(기본 2.5초, 1~5초 조절)
  * 2. 1회 즉시 선택 모드 vs 2번 터치(미리듣기 후 확인) 모드 지원
- * 3. Web Speech API 한국어 TTS(속도 0.85 기본) 즉각 피드백 및 4단계 어절별 순차 하이라이트 발표
- * 4. 4단계 고정 일일 루틴 ([도입] 주제 선택 -> [1단계] 기분·생각 -> [2단계] 원하는 것 -> [3단계] 단어 조립 & 슬라이딩 쓰기 -> [4단계] 발표하기)
+ * 3. 안드로이드 태블릿 미디어 볼륨 직결 HTML5 <audio> 한국어 음성 스트림 + 터치 차임벨 + Web Speech API 하이브리드
+ * 4. 4단계 고정 일일 루틴 ([도입] 랜덤 주제 선택 -> [1단계] 기분·생각 -> [2단계] 원하는 것 -> [3단계] 자음·모음 글자판 & 손가락 따라 쓰기 -> [4단계] 발표하기)
  * 5. 특수학교 및 일상생활 10선 기본 데이터셋 내장 + localStorage 실시간 편집/추가 지원
  */
 
@@ -247,7 +247,7 @@ const DEFAULT_TOPICS = [
 ];
 
 /**
- *1단계 고정 4개 선택지 (`좋아요` / `싫어요` / `재밌어요` / `힘들어요`)
+ * 1단계 고정 4개 선택지 (`좋아요` / `싫어요` / `재밌어요` / `힘들어요`)
  * 교사가 기본 4개 고정 기분 단어 또는 주제별 특화 기분 단어를 전환할 수 있게 지원
  */
 const FIXED_MOOD_CHOICES = [
@@ -281,6 +281,7 @@ const state = {
   assembledChars: [], // 모드 A에서 조립 완료된 음절 배열
   currentJamoSteps: [], // 현재 음절에서 입력된 자모 단계 배열
   syllableDecompositions: [], // 목표 단어의 음절별 자모 분해 정보
+  lastPreparedWord: "",
   isCooldownActive: false,
   cooldownTimerId: null,
   cooldownIntervalId: null,
@@ -1357,7 +1358,7 @@ function renderStep3Writing(container) {
     : [];
 
   container.innerHTML = `
-    <section class="stage-top-panel">
+    <section class="stage-top-panel writing-stage-top">
       <div class="writing-header-controls">
         <!-- 연습할 단어 전환 (1단계 단어 vs 2단계 단어) -->
         <div class="word-switch-tabs" role="group" aria-label="연습할 단어 선택">
